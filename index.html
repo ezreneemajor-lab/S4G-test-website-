@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NC Clean Energy Workforce Pathways</title>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f5f7fb;
+}
+
+header{
+    background:#003366;
+    color:white;
+    padding:30px;
+}
+
+header h1{
+    font-size:2rem;
+}
+
+header p{
+    margin-top:10px;
+    opacity:.9;
+}
+
+.container{
+    display:grid;
+    grid-template-columns: 2fr 1fr;
+    gap:20px;
+    padding:20px;
+}
+
+#map{
+    height:80vh;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+
+.sidebar{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+    overflow-y:auto;
+}
+
+.card{
+    margin-bottom:16px;
+}
+
+.card h3{
+    color:#003366;
+    margin-bottom:10px;
+}
+
+ul{
+    margin-left:20px;
+    margin-bottom:10px;
+}
+
+.badge{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:20px;
+    background:#e8f3ff;
+    color:#003366;
+    margin:3px;
+    font-size:.85rem;
+}
+
+@media(max-width:900px){
+
+.container{
+    grid-template-columns:1fr;
+}
+
+#map{
+    height:60vh;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>North Carolina Clean Energy Workforce Pathways</h1>
+
+<p>
+STEPs4GROWTH Demonstration Site
+</p>
+
+</header>
+
+<div class="container">
+
+<div id="map"></div>
+
+<div class="sidebar">
+
+<div id="details">
+
+<h2>Select a College</h2>
+
+<p>
+Click a marker on the map to view workforce pathway information.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const colleges = [
+
+{
+name:"Randolph Community College",
+city:"Asheboro",
+lat:35.7079,
+lng:-79.8136,
+programs:[
+"Electrical Systems Technology",
+"Industrial Systems",
+"Welding Technology"
+],
+employers:[
+"Toyota Battery Manufacturing NC",
+"Duke Energy Contractors",
+"Regional Manufacturers"
+],
+careers:[
+"Industrial Maintenance Technician",
+"Electrical Technician",
+"Field Service Technician"
+]
+},
+
+{
+name:"Guilford Technical Community College",
+city:"Jamestown",
+lat:35.9957,
+lng:-79.9359,
+programs:[
+"Electrical Lineworker",
+"HVAC Technology",
+"Electrical Systems Technology"
+],
+employers:[
+"Duke Energy",
+"Piedmont Natural Gas",
+"Utility Contractors"
+],
+careers:[
+"Lineworker",
+"HVAC Technician",
+"Substation Technician"
+]
+},
+
+{
+name:"Alamance Community College",
+city:"Graham",
+lat:36.0696,
+lng:-79.4006,
+programs:[
+"Mechatronics",
+"Industrial Systems",
+"Biotechnology"
+],
+employers:[
+"Wolfspeed",
+"Advanced Manufacturers"
+],
+careers:[
+"Mechatronics Technician",
+"Process Technician",
+"Maintenance Technician"
+]
+},
+
+{
+name:"Nash Community College",
+city:"Rocky Mount",
+lat:35.9382,
+lng:-77.7905,
+programs:[
+"Electrical Systems",
+"HVAC",
+"Advanced Manufacturing"
+],
+employers:[
+"Cummins",
+"Regional Manufacturers"
+],
+careers:[
+"Electrical Technician",
+"HVAC Technician",
+"Manufacturing Technician"
+]
+},
+
+{
+name:"Central Piedmont Community College",
+city:"Charlotte",
+lat:35.2271,
+lng:-80.8431,
+programs:[
+"Sustainability Technologies",
+"Electrical Systems",
+"Engineering Technologies"
+],
+employers:[
+"Duke Energy",
+"Siemens"
+],
+careers:[
+"Energy Technician",
+"Engineering Technician",
+"Facilities Technician"
+]
+},
+
+{
+name:"Gaston College",
+city:"Dallas",
+lat:35.3212,
+lng:-81.1773,
+programs:[
+"HVAC",
+"Electrical Systems",
+"Advanced Manufacturing"
+],
+employers:[
+"Duke Energy",
+"Industrial Contractors"
+],
+careers:[
+"HVAC Technician",
+"Industrial Electrician",
+"Maintenance Technician"
+]
+},
+
+{
+name:"Carteret Community College",
+city:"Morehead City",
+lat:34.7229,
+lng:-76.7260,
+programs:[
+"Marine Systems",
+"Engineering Technologies"
+],
+employers:[
+"Marine Employers",
+"Utilities"
+],
+careers:[
+"Marine Technician",
+"Operations Technician"
+]
+},
+
+{
+name:"Roanoke-Chowan Community College",
+city:"Ahoskie",
+lat:36.2860,
+lng:-76.9847,
+programs:[
+"HVAC",
+"Industrial Systems"
+],
+employers:[
+"Utilities",
+"Manufacturers"
+],
+careers:[
+"Maintenance Mechanic",
+"Electrical Technician"
+]
+},
+
+{
+name:"Craven Community College",
+city:"New Bern",
+lat:35.1085,
+lng:-77.0441,
+programs:[
+"Aviation Systems",
+"Industrial Technologies"
+],
+employers:[
+"Spirit AeroSystems",
+"Utilities"
+],
+careers:[
+"Industrial Technician",
+"Production Technician"
+]
+},
+
+{
+name:"Martin Community College",
+city:"Williamston",
+lat:35.8543,
+lng:-77.0552,
+programs:[
+"HVAC",
+"Industrial Maintenance"
+],
+employers:[
+"Utility Contractors",
+"Local Industry"
+],
+careers:[
+"Field Technician",
+"Industrial Maintenance Technician"
+]
+}
+
+];
+
+const map = L.map('map')
+.setView([35.5,-79.5],7);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19,
+attribution:'© OpenStreetMap'
+}
+).addTo(map);
+
+const details =
+document.getElementById('details');
+
+colleges.forEach(college=>{
+
+const marker =
+L.marker([
+college.lat,
+college.lng
+]).addTo(map);
+
+marker.bindPopup(`
+<b>${college.name}</b><br>
+${college.city}
+`);
+
+marker.on('click',()=>{
+
+details.innerHTML = `
+
+<h2 style="margin-bottom:10px;color:#003366;">
+${college.name}
+</h2>
+
+<p style="margin-bottom:15px;">
+${college.city}, North Carolina
+</p>
+
+<div class="card">
+<h3>Training Programs</h3>
+<ul>
+${college.programs.map(item=>`<li>${item}</li>`).join('')}
+</ul>
+</div>
+
+<div class="card">
+<h3>Representative Employers</h3>
+<ul>
+${college.employers.map(item=>`<li>${item}</li>`).join('')}
+</ul>
+</div>
+
+<div class="card">
+<h3>Career Pathways</h3>
+<ul>
+${college.careers.map(item=>`<li>${item}</li>`).join('')}
+</ul>
+</div>
+
+`;
+
+});
+
+});
+
+const employers = [
+
+{
+name:"Toyota Battery Manufacturing NC",
+lat:35.87,
+lng:-79.63
+},
+
+{
+name:"Wolfspeed",
+lat:35.73,
+lng:-79.47
+},
+
+{
+name:"Duke Energy",
+lat:35.23,
+lng:-80.84
+},
+
+{
+name:"Siemens",
+lat:35.23,
+lng:-80.84
+}
+
+];
+
+employers.forEach(emp=>{
+
+const icon = L.divIcon({
+html:"⚡",
+className:"",
+iconSize:[28,28]
+});
+
+L.marker(
+[emp.lat,emp.lng],
+{
+icon:icon
+}
+)
+.addTo(map)
+.bindPopup(
+`<strong>${emp.name}</strong><br>Employer Hub`
+);
+
+});
+
+</script>
+
+</body>
+</html>
